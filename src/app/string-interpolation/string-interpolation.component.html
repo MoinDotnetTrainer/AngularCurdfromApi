@@ -1,0 +1,55 @@
+<p>string-interpolation works!</p>
+<p>my App Name is {{Name}}</p>
+<p>No of Users {{AppCount}}</p>
+<p>Tax:{{price + tax}}</p>
+
+<p>
+    {{getMessage()}}
+</p>
+
+<p>
+    UserNAme:{{user.name}}
+</p>
+<p>
+    Add:{{Add(23,34)}}
+</p>
+
+<!-- Prop Binding -->
+
+<p>
+    <button [disabled]="ISActive">Save</button>
+</p>
+
+<p [innerHTML]="Title">
+</p>
+<p [style.color]="Mycolor" [style.font-size]="fontsize">
+    Some Colors
+</p>
+
+<p [ngStyle]="mystyles"> 
+    Example on My STyles
+</p>
+
+
+<!-- Event Binding Ex -->
+<p>
+    <button (click)="ClickMe()">Clice Me</button>
+</p>
+<p>
+ U have clicked:   {{count}}
+</p>
+
+<input type="text" (keypress)="Keypress()" >
+
+<input (input)="updateName($event)">
+<p>{{ username }}</p>
+
+<!-- Two way data Binding -->
+
+<input type="text" [(ngModel)]="Address" >
+<p>What u have Entered {{Address}}</p>
+
+
+
+
+

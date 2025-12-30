@@ -1,0 +1,68 @@
+<p>ex-on-directives works!</p>
+
+<div *ngIf="MyDiv">
+    I Want to show this Div tag on True
+</div>
+<div *ngIf="true">
+    I want to show this div tag on False
+</div>
+
+<!-- If else -->
+
+
+<div *ngIf="true;else id_selector">
+ Welcome User
+</div>
+<ng-template #id_selector>
+Plz enter Credentials
+</ng-template>
+
+<div *ngIf="false;else loginBlock">
+ login success
+</div>
+<ng-template #loginBlock>
+fail
+</ng-template>
+
+<!-- Ex on Ngfor -->
+ <ul>
+    <li *ngFor="let item of Names">
+        {{item}}
+    </li>
+ </ul>
+
+  <ul>
+    <li *ngFor="let item of Names;index as i">
+        {{i+1}} {{ item}}
+    </li>
+ </ul>
+
+
+ <table bordr="1">
+    <tr>
+        <th>ID</th>
+        <td>Name</td>
+        <td>Age</td>
+    </tr>
+    <tr *ngFor="let item of Employees">
+<td>
+    {{item.id}}
+</td>
+<td>
+    {{item.Name}}
+</td>
+<td>
+    {{item.Age}}
+</td>
+    </tr>
+ </table>
+
+ <br>
+
+
+ <div [ngSwitch]="'three'">
+    <p *ngSwitchCase="'one'">Para 1</p>
+    <p *ngSwitchCase="'two'"> Para 2</p>
+    <p *ngSwitchCase="'three'"> Para 3</p>
+    <p *ngSwitchDefault>Default case</p>
+ </div>

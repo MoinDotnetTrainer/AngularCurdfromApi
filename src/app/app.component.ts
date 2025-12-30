@@ -8,4 +8,7 @@ import { Component } from '@angular/core';
 })
 export class AppComponent {
   title = 'ANgularAppPerJoinerB2';
+   x:number=46;
+   name:string="Weclome";
+
 }

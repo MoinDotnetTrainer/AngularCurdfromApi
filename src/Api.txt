@@ -1,0 +1,162 @@
+ public class Products
+ {
+     [Key]
+     public int ID { get; set; }
+     public string? Name { get; set; }
+     public int Qty { get; set; }
+     public int Price { get; set; }
+ }
+
+namespace DAL.Interfaces
+{
+    public interface IProduct
+    {
+        Task InsertProducts(Products products);
+        Task UpdateProducts(Products products);
+        public Task<List<Products>> GetAllProducts();
+
+        public Task<Products> GetProductById(int id);
+
+       Task DeleteProduct(int id);
+      
+    }
+}
+
+namespace DAL.Repos
+{
+    public class Productsrepos : IProduct
+    {
+        public readonly AppDatabase _appDatabase;
+        public Productsrepos(AppDatabase appDatabase)
+        {
+            _appDatabase = appDatabase;
+        }
+        public async Task InsertProducts(Products products)
+        {
+            await _appDatabase.Products.AddAsync(products);
+            await _appDatabase.SaveChangesAsync();
+        }
+        public async Task<List<Products>> GetAllProducts()
+        {
+            return _appDatabase.Products.ToList();
+        }
+        public async Task<Products> GetProductById(int id)
+        {
+            var product = await _appDatabase.Products.FindAsync(id);
+            return product;
+        }
+        public async Task UpdateProducts(Products products)
+        {
+            _appDatabase.Products.Update(products);
+            await _appDatabase.SaveChangesAsync();
+
+        }
+        public async Task DeleteProduct(int id)
+        {
+            var product = await _appDatabase.Products.FindAsync(id);
+            if (product != null)
+            {
+                _appDatabase.Products.Remove(product);
+                await _appDatabase.SaveChangesAsync();
+            }
+        }
+    }
+}
+
+
+namespace DAL.Models
+{
+    public class AppDatabase :DbContext
+    {
+        public AppDatabase(DbContextOptions<AppDatabase> options) : base(options)
+        {
+        }
+        public DbSet<Products> Products { get; set; }
+    }
+}
+
+            builder.Services.AddDbContext<DAL.Models.AppDatabase>(options =>
+            {
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+            });
+
+            builder.Services.AddScoped<DAL.Interfaces.IProduct, DAL.Repos.Productsrepos>();
+
+
+
+
+            //  Add CORS
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAngular",
+                    policy =>
+                    {
+                        policy.WithOrigins("http://localhost:4200")
+                              .AllowAnyHeader()
+                              .AllowAnyMethod();
+                    });
+            });
+           
+               app.UseHttpsRedirection();
+    app.UseCors("AllowAngular");
+    app.UseAuthorization();
+
+  
+    app.MapControllers();
+
+    app.Run();
+
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*",
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=HDC3-L-94S8B54;Database=WebApiPreJoinerBatch2ForAngularDb;trustservercertificate=true;integrated security=true"
+  }
+}
+
+ [Route("api/[controller]")]
+ [ApiController]
+ public class MyProductsController : ControllerBase
+ {
+     public readonly DAL.Interfaces.IProduct _iproduct;
+     public MyProductsController(DAL.Interfaces.IProduct iproduct)
+     {
+         _iproduct = iproduct;
+     }   
+
+     [HttpPost]  
+     public async Task<IActionResult> InsertProducts(DAL.Models.Products products)
+     {
+         await _iproduct.InsertProducts(products);
+         return Ok(new { message = "Data Inserted Successfully" });
+     }
+     [HttpGet]
+     public async Task<IActionResult> GetAllProducts()
+     {
+         var products = await _iproduct.GetAllProducts();
+         return Ok(products);
+     }
+     [HttpGet("{id}")]
+     public async Task<IActionResult> GetProductById(int id)
+     {
+         var product = await _iproduct.GetProductById(id);
+         return Ok(product);
+     }
+     [HttpPut("{id}")]
+     public async Task<IActionResult> UpdateProducts(int id, [FromBody] DAL.Models.Products products)
+     {
+         await _iproduct.UpdateProducts(products);
+         return Ok(new { message = "Data Updated Successfully" });
+     }
+     [HttpDelete("{id}")]
+     public async Task<IActionResult> DeleteProduct(int id)
+     {
+         await _iproduct.DeleteProduct(id);
+         return Ok(new { message = "Data Deleted Successfully" });
+     }
+ }
